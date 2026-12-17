@@ -97,8 +97,8 @@ def card(g, extra_class=""):
     elif g.get("is_free"):
         meta.append("Free to play")
     desc = shorten(g.get("steam_short") or g.get("play_short") or "", 168)
-    search = " ".join([name, " ".join(genres), g.get("play_genre", ""), g.get("steam_short", ""), g.get("play_short", ""), group, g.get("developers", [""])[0] if g.get("developers") else ""])
-    search = re.sub(r"\s+", " ", search).strip().lower()[:700]
+    search = " ".join([name, " ".join(genres), g.get("play_genre", ""), g.get("steam_short", ""), g.get("play_short", ""), (g.get("play_description") or "")[:2800], group, g.get("developers", [""])[0] if g.get("developers") else ""])
+    search = re.sub(r"\s+", " ", search).strip().lower()[:3200]
     meta_html = "".join(f"<span>{esc(m)}</span>" for m in meta)
     play_link = ""
     if g.get("play_ok") is not False:
@@ -113,10 +113,10 @@ def card(g, extra_class=""):
     <div class="card-meta">{meta_html}</div>
     <p class="card-desc">{esc(desc)}</p>
     <div class="card-links">
-      <button class="text-link" type="button" data-open="{esc(slug)}">Details</button>
+      <button class="text-link" type="button" data-open="{esc(slug)}" aria-label="Open details for {esc(name)}">Details</button>
       <span class="card-links-right">
-        <a class="store-link" href="{esc(g["steam_url"])}" target="_blank" rel="noopener noreferrer">Steam {EXT_SVG}</a>
-        {play_link}
+        <a class="store-link" href="{esc(g["steam_url"])}" target="_blank" rel="noopener noreferrer" aria-label="Steam page for {esc(name)}">Steam {EXT_SVG}</a>
+        {play_link.replace('>Google Play ', f' aria-label="Google Play page for {esc(name)}">Google Play ') if play_link else ''}
       </span>
     </div>
   </div>
@@ -182,9 +182,9 @@ def main():
     <p class="checked-reason">{esc(reason)}</p>
   </div>
   <div class="checked-links">
-    <button class="text-link" type="button" data-open="{esc(g["slug"])}">Details</button>
-    <a class="store-link" href="{esc(g["steam_url"])}" target="_blank" rel="noopener noreferrer">Steam {EXT_SVG}</a>
-    {play_link}
+    <button class="text-link" type="button" data-open="{esc(g["slug"])}" aria-label="Open details for {esc(g["name"])}">Details</button>
+    <a class="store-link" href="{esc(g["steam_url"])}" target="_blank" rel="noopener noreferrer" aria-label="Steam page for {esc(g["name"])}">Steam {EXT_SVG}</a>
+    {play_link.replace('>Google Play ', f' aria-label="Google Play page for {esc(g["name"])}">Google Play ') if play_link else ''}
   </div>
 </article>''')
 
@@ -237,7 +237,7 @@ def main():
         <a class="btn" href="#browse">Browse the 150</a>
         <button class="btn btn-secondary" id="random-btn" type="button">Surprise me</button>
       </div>
-      <p class="hero-footnote">Every listed game had a live Steam page and a live Google Play listing when the links were checked on 17 December 2026.</p>
+      <p class="hero-footnote">Every verified game had a live Steam page and a live Google Play listing when the links were checked on 17 December 2026.</p>
     </div>
     <div class="hero-mosaic" aria-hidden="true">
       {''.join(hero_tiles)}
@@ -375,7 +375,7 @@ def main():
 
 <dialog class="game-dialog" id="game-dialog" aria-labelledby="dialog-title">
   <div class="dialog-shell">
-    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close details">
+    <button class="dialog-close" id="dialog-close" type="button" aria-label="Close details" autofocus>
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
     </button>
     <div id="dialog-content"></div>
@@ -383,6 +383,9 @@ def main():
 </dialog>
 
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged store image">
+  <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Close enlarged image">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
   <img id="lightbox-img" src="assets/img/placeholder.svg" alt="">
 </dialog>
 </body>

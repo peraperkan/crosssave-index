@@ -97,7 +97,7 @@
 
   function tagRow(g) {
     const tags = [];
-    if (g.group) tags.push(GROUP_LABEL[g.group] || g.group);
+    if (g.group && g.group !== 'Edge cases') tags.push(GROUP_LABEL[g.group] || g.group);
     (g.genres || []).slice(0, 3).forEach((x) => tags.push(x));
     if (g.play_genre) tags.push('Play: ' + g.play_genre);
     return tags;
@@ -107,7 +107,7 @@
     const hero = mediaSrc(g, ['steam_hero', 'steam_capsule', 'steam_header', 'steam_shot_1']);
     const icon = mediaSrc(g, ['play_icon']);
     const steamShots = ['steam_shot_1', 'steam_shot_2'].map((k) => g.images && g.images[k]).filter(Boolean);
-    const playShots = ['play_feature', 'play_shot_1', 'play_shot_2'].map((k) => g.images && g.images[k]).filter(Boolean);
+    const playShots = ['play_shot_1', 'play_shot_2'].map((k) => g.images && g.images[k]).filter(Boolean);
     const tags = tagRow(g);
     const bylineBits = [];
     if (g.developers && g.developers.length) bylineBits.push(g.developers.join(', '));
@@ -124,28 +124,23 @@
     const mechanism = (g.mechanism || '').trim();
     let extraNotes = (g.notes || '').trim();
     if (extraNotes && norm(extraNotes) === norm(mechanism)) extraNotes = '';
-    else if (extraNotes && mechanism && norm(extraNotes).includes(norm(mechanism))) {
-      const at = extraNotes.toLowerCase().indexOf(mechanism.toLowerCase());
-      if (at >= 0) extraNotes = (extraNotes.slice(0, at) + extraNotes.slice(at + mechanism.length)).replace(/^[\s.;:|—-]+/, '').trim();
-    }
-    if (extraNotes && norm(extraNotes) === norm(mechanism)) extraNotes = '';
 
     const steamShotsHtml = steamShots.length ? steamShots.map((src, i) => `
-      <figure><img src="${esc(src)}" alt="${esc(g.name)} — Steam screenshot ${i + 1}" loading="lazy" width="760" height="428" data-lightbox="${esc(src)}" data-caption="${esc(g.name)} — Steam screenshot ${i + 1}"></figure>`).join('') : '';
+      <figure><button class="shot-btn" type="button" data-lightbox="${esc(src)}" data-caption="${esc(g.name)} — Steam screenshot ${i + 1}" aria-label="Enlarge ${esc(g.name)} Steam screenshot ${i + 1}"><img src="${esc(src)}" alt="${esc(g.name)} — Steam screenshot ${i + 1}" loading="lazy" width="760" height="428"></button></figure>`).join('') : '';
     const playShotsHtml = playShots.length ? playShots.map((src, i) => `
-      <figure><img src="${esc(src)}" alt="${esc(g.name)} — Google Play image ${i + 1}" loading="lazy" width="760" height="428" data-lightbox="${esc(src)}" data-caption="${esc(g.name)} — Google Play image ${i + 1}"></figure>`).join('') : '';
+      <figure><button class="shot-btn" type="button" data-lightbox="${esc(src)}" data-caption="${esc(g.name)} — Google Play screenshot ${i + 1}" aria-label="Enlarge ${esc(g.name)} Google Play screenshot ${i + 1}"><img src="${esc(src)}" alt="${esc(g.name)} — Google Play screenshot ${i + 1}" loading="lazy" width="760" height="428"></button></figure>`).join('') : '';
 
     dialogContent.innerHTML = `
       <div class="detail-hero"><img src="${esc(hero)}" alt="${esc(g.name)} — Steam store art"></div>
       <div class="detail-body">
         <div class="detail-head">
           <div>
-            <p class="detail-group">${esc(GROUP_LABEL[g.group] || g.group || 'Game')} <span class="status status--${esc(status)}">${esc(statusLabel)}</span></p>
+            <p class="detail-group">${esc(g.group === 'Edge cases' ? 'Checked case' : (GROUP_LABEL[g.group] || g.group || 'Game'))} <span class="status status--${esc(status)}">${esc(statusLabel)}</span></p>
             <h2 class="detail-title" id="dialog-title">${esc(g.name)}</h2>
             <p class="detail-byline">${esc(bylineBits.join(' · '))}</p>
             <div class="detail-actions">
-              <a class="btn" href="${esc(g.steam_url)}" target="_blank" rel="noopener noreferrer">Open in Steam</a>
-              ${playAvailable ? `<a class="btn btn-secondary" href="${esc(g.play_url)}" target="_blank" rel="noopener noreferrer">Open in Google Play</a>` : '<span class="btn btn-secondary" aria-disabled="true">Google Play unavailable</span>'}
+              <a class="btn" href="${esc(g.steam_url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(g.name)} in Steam">Open in Steam</a>
+              ${playAvailable ? `<a class="btn btn-secondary" href="${esc(g.play_url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${esc(g.name)} in Google Play">Open in Google Play</a>` : '<span class="btn btn-secondary" aria-disabled="true">Google Play unavailable</span>'}
             </div>
           </div>
           ${icon ? `<img class="detail-icon" src="${esc(icon)}" alt="${esc(g.name)} — Google Play icon" width="84" height="84">` : ''}
@@ -154,8 +149,7 @@
         <div class="sync-box">
           <h3>How the save follows you</h3>
           <p>${esc(mechanism || 'Account-linked cross-progression.')}</p>
-          ${extraNotes ? `<p class="notes">${esc(extraNotes)}</p>` : ''}
-          ${status !== 'verified' ? `<p class="notes">Why it is listed as ${esc(statusLabel.toLowerCase())}: this entry is kept as a checked edge case, not a main recommendation.</p>` : ''}
+          ${status !== 'verified' ? `<p class="notes">${esc(g.edge_reason || 'Kept as a checked edge case.')}</p>` : extraNotes ? `<p class="notes">${esc(extraNotes)}</p>` : ''}
           <a href="${esc(g.source_url || g.steam_url)}" target="_blank" rel="noopener noreferrer">Source for this cross-save claim</a>
         </div>
 
@@ -181,9 +175,8 @@
         </div>
       </div>`;
 
-    dialogContent.querySelectorAll('img[data-lightbox]').forEach((img) => {
-      img.style.cursor = 'zoom-in';
-      img.addEventListener('click', () => openLightbox(img.dataset.lightbox, img.dataset.caption));
+    dialogContent.querySelectorAll('.shot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openLightbox(btn.dataset.lightbox, btn.dataset.caption));
     });
   }
 
@@ -212,9 +205,14 @@
     }
   }
 
+  function finishClose() {
+    bodyRoot.classList.remove('modal-open');
+    if (location.hash.startsWith('#game/')) history.replaceState(null, '', location.pathname + location.search);
+  }
+
   function closeDialog() {
     if (dialog.open) dialog.close();
-    if (location.hash.startsWith('#game/')) history.replaceState(null, '', location.pathname + location.search);
+    finishClose();
   }
 
   function wire() {
@@ -248,15 +246,20 @@
       dialog.addEventListener('click', (e) => {
         if (e.target === dialog) closeDialog();
       });
-      dialog.addEventListener('close', () => {
-        bodyRoot.classList.remove('modal-open');
-        if (location.hash.startsWith('#game/')) history.replaceState(null, '', location.pathname + location.search);
+      dialog.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeDialog();
       });
+      dialog.addEventListener('close', finishClose);
       const closeBtn = $('#dialog-close');
       if (closeBtn) closeBtn.addEventListener('click', closeDialog);
     }
     if (lightbox) {
-      lightbox.addEventListener('click', () => lightbox.close());
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox || e.target === lightboxImg) lightbox.close();
+      });
+      const lbClose = $('#lightbox-close');
+      if (lbClose) lbClose.addEventListener('click', () => lightbox.close());
     }
     // keyboard shortcut: / focuses search
     document.addEventListener('keydown', (e) => {
@@ -266,21 +269,27 @@
       }
     });
 
-    // Active bottom-nav section.
+    // Active bottom-nav section, based on document position.
     const navLinks = $$('.bottom-nav a');
     const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-    if ('IntersectionObserver' in window && sections.length) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => {
-          if (!en.isIntersecting) return;
-          navLinks.forEach((a) => {
-            if (a.getAttribute('href') === '#' + en.target.id) a.setAttribute('aria-current', 'page');
-            else a.removeAttribute('aria-current');
-          });
-        });
-      }, { rootMargin: '-35% 0px -55% 0px', threshold: 0.01 });
-      sections.forEach((s) => io.observe(s));
+    function setActiveNav() {
+      if (!navLinks.length || !sections.length) return;
+      const marker = window.scrollY + 140;
+      let active = null;
+      for (const s of sections) { if (s.offsetTop <= marker) active = s; }
+      if (!active) active = sections[0];
+      navLinks.forEach((a) => {
+        if (a.getAttribute('href') === '#' + active.id) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
     }
+    window.addEventListener('scroll', setActiveNav, { passive: true });
+    window.addEventListener('resize', setActiveNav);
+    navLinks.forEach((a) => a.addEventListener('click', () => {
+      navLinks.forEach((x) => x.removeAttribute('aria-current'));
+      a.setAttribute('aria-current', 'page');
+    }));
+    setActiveNav();
 
     // Deep link on load.
     const h = decodeURIComponent(location.hash || '');
