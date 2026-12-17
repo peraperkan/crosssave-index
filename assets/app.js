@@ -35,7 +35,7 @@
 
   function loadData() {
     if (!dataPromise) {
-      dataPromise = fetch('data/games.json', { cache: 'force-cache' })
+      dataPromise = fetch('data/games.json', { cache: 'no-cache' })
         .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then((d) => {
           games = new Map((d.games || []).map((g) => [g.slug, g]));

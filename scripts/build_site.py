@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate the static CrossSave Index site."""
-import json, html, re, os
+import json, html, re, os, hashlib
 
 ROOT = "/home/perkan/crosssave-site"
 DATA = os.path.join(ROOT, "data", "games.json")
@@ -194,6 +194,11 @@ def main():
     )
 
     counts = d["counts"]
+    def asset_ver(rel):
+        with open(os.path.join(ROOT, rel), "rb") as fh:
+            return hashlib.sha1(fh.read()).hexdigest()[:8]
+    css_ver = asset_ver("assets/style.css")
+    js_ver = asset_ver("assets/app.js")
     head = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -206,8 +211,8 @@ def main():
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
-  <script defer src="assets/app.js"></script>
+  <link rel="stylesheet" href="assets/style.css?v={css_ver}">
+  <script defer src="assets/app.js?v={js_ver}"></script>
 </head>
 <body>
 <a class="skip-link" href="#browse">Skip to the games</a>

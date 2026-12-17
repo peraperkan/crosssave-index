@@ -36,6 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html.modal-open { overflow: hidden; }
 html {
   scroll-behavior: smooth;
@@ -677,7 +678,7 @@ h2 {
   place-items: center;
   border-radius: 50%;
   border: 1px solid var(--line-strong);
-  background: var(--dialog-close-bg);
+  background: var(--ink);
   color: var(--paper);
   cursor: pointer;
 }
@@ -706,6 +707,15 @@ h2 {
   .section-head p { justify-self: start; }
   .about-grid { grid-template-columns: 1fr; }
   .about-lead { max-width: 24ch; }
+}
+@media (max-width: 900px) {
+  .chip, .search-input, .sort select, .btn, .card-title, .text-link, .store-link, .bottom-nav a { min-height: 44px; }
+  .text-link, .card-title { min-width: 44px; }
+  .brand, .footer-nav a, .sync-box a, .desc-more summary { min-height: 44px; }
+  .footer-nav a, .sync-box a, .desc-more summary { display: inline-flex; align-items: center; }
+  .footer-nav a { min-width: 44px; }
+  .prose a { display: inline-block; padding-block: 10px; }
+  .text-link, .store-link { padding: 8px 0; }
 }
 @media (max-width: 760px) {
   .top-nav { display: none; }
