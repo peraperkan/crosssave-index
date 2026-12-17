@@ -1,5 +1,7 @@
 # CrossSave Index
 
+Live: https://peraperkan.github.io/crosssave-index/
+
 A static catalogue of **150 Steam games** that also run on Android via Google Play and carry save/progress between the two under one account. Seven partial cases and four exclusions are documented separately.
 
 ## What is here
