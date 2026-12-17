@@ -1,0 +1,6 @@
+collect.log
+collect.py
+qa/
+__pycache__/
+*.pyc
+.DS_Store
